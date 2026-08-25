@@ -46,6 +46,19 @@ def test_waterfall_legacy(explainer):
     return fig
 
 
+def test_waterfall_legacy_yticks_not_collapsed(explainer):
+    """Regression test for GH #4966: duplicate y-tick positions caused matplotlib 3.3+ to collapse ticks."""
+    shap_values = explainer.shap_values(explainer.data)
+    fig = plt.figure()
+    shap.plots._waterfall.waterfall_legacy(explainer.expected_value, shap_values[0], show=False)
+    ax = plt.gca()
+    yticks = ax.get_yticks()
+    num_features = min(10, shap_values.shape[1])
+    assert len(yticks) == 2 * num_features
+    assert len(set(yticks)) == 2 * num_features
+    plt.close(fig)
+
+
 @pytest.mark.mpl_image_compare(tolerance=3)
 def test_waterfall_bounds(explainer):
     """Test the waterfall plot with upper and lower error bounds plotted."""
